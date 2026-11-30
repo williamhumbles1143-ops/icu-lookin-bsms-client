@@ -104,9 +104,17 @@ function uniqueAfterHoursChargeCount(items){return new Set(items.filter(item=>it
 function uniqueAfterHoursCharges(items){return uniqueAfterHoursChargeCount(items)*AFTER_HOURS_BARBER_FEE}
 function overlap(aStart,aEnd,bStart,bEnd){return new Date(aStart)<new Date(bEnd)&&new Date(aEnd)>new Date(bStart)}
 function activeWalkIns(){return loadKey(WALKIN_KEY,[]).filter(w=>!["Cancelled","Completed"].includes(w.status)&&w.barber&&w.startAt&&w.endAt)}
+function blockedTimesForBarber(barber){
+ const data=loadKey(AVAILABILITY_KEY,{})[barber]||{};
+ return Array.isArray(data.blockedTimes)?data.blockedTimes:[]
+}
+function blockedTimeConflict(barber,start,end){
+ return blockedTimesForBarber(barber).some(item=>item.startAt&&item.endAt&&overlap(start,end,item.startAt,item.endAt))
+}
 function hasConflict(barber,start,end){
  return loadAppointments().some(a=>a.barber===barber&&!["Cancelled","Last Second Cancellation"].includes(a.status)&&overlap(start,end,a.startAt,a.endAt))||
- activeWalkIns().some(w=>w.barber===barber&&overlap(start,end,w.startAt,w.endAt))
+ activeWalkIns().some(w=>w.barber===barber&&overlap(start,end,w.startAt,w.endAt))||
+ blockedTimeConflict(barber,start,end)
 }
 function normalizePhone(value=""){return String(value).replace(/\D/g,"").slice(-10)}
 function formatPhone(value=""){
@@ -1713,6 +1721,8 @@ document.addEventListener("click",async e=>{
  }catch(error){toast(error?.message||"Document action failed.")}
 });
 document.addEventListener("DOMContentLoaded",init);
+window.addEventListener("focus",()=>{if(appMode()==="customer"&&window.ICUCloud?.publicState){window.ICUCloud.publicState().then(()=>{if(typeof currentViewName==="function"&&currentViewName()==="book")refreshTimes()}).catch(()=>{})}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&appMode()==="customer"&&window.ICUCloud?.publicState){window.ICUCloud.publicState().then(()=>{if(typeof currentViewName==="function"&&currentViewName()==="book")refreshTimes()}).catch(()=>{})}});
 
 
 /* ============================================================
