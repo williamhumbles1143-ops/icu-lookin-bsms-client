@@ -1,0 +1,11 @@
+/* Five-second client opening screen. */
+.icu-opening{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#111;color:#ed1c24;padding:24px;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.icu-opening-content{width:min(82vw,420px);text-align:center}
+.icu-opening-logo{display:block;width:100%;max-height:52dvh;object-fit:contain;margin:auto}
+.icu-opening-welcome{display:block;width:100%;height:auto;margin:24px auto 0;overflow:visible;visibility:hidden}
+.icu-opening.is-running .icu-opening-welcome{animation:icu-welcome-show 1ms step-end 2s forwards}
+.icu-opening-welcome path{fill:none;stroke:#ed1c24;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.icu-opening.is-running .icu-opening-welcome path{animation:icu-welcome-write 1.8s ease-in-out 2s forwards}
+@keyframes icu-welcome-show{to{visibility:visible}}
+@keyframes icu-welcome-write{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.icu-opening.is-running .icu-opening-welcome path{animation:icu-welcome-write 1ms step-end 2s forwards}}
