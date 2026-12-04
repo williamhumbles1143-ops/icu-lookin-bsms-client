@@ -5,9 +5,13 @@
  const content=[...document.body.children].filter(el=>el!==opening&&!['SCRIPT','STYLE','LINK'].includes(el.tagName));
  const previous=content.map(el=>[el,el.inert]);content.forEach(el=>el.inert=true);
  const oldOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow="hidden";
- let started=false,finished=false,timer;
- function finish(){if(finished)return;finished=true;clearTimeout(timer);opening.remove();previous.forEach(([el,inert])=>el.inert=inert);document.documentElement.style.overflow=oldOverflow}
- function start(){if(started||finished)return;started=true;requestAnimationFrame(()=>{if(finished)return;opening.classList.add("is-running");timer=setTimeout(finish,5000)})}
+ let started=false,finished=false,timer,welcomeTimer;
+ function finish(){if(finished)return;finished=true;clearTimeout(timer);clearTimeout(welcomeTimer);opening.remove();previous.forEach(([el,inert])=>el.inert=inert);document.documentElement.style.overflow=oldOverflow}
+ function start(){if(started||finished)return;started=true;requestAnimationFrame(()=>{if(finished)return;welcomeTimer=setTimeout(()=>{
+   if(finished)return;
+   const welcome=opening.querySelector(".icu-opening-welcome");
+   if(welcome){welcome.style.visibility="visible";const word=welcome.querySelector("span");if(word)word.style.clipPath="inset(0 0 0 0)"}
+  },2000);timer=setTimeout(finish,5000)})}
  logo.addEventListener("load",start,{once:true});logo.addEventListener("error",start,{once:true});
  if(logo.complete)start();
  // Never leave the front page blocked if an image request stalls.
